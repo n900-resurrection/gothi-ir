@@ -1,0 +1,8 @@
+{
+  "title": "Infrared",
+  "type": "python",
+  "entry": "module.py",
+  "requires": ["/opt/pierogi/bin/loadRX51Module"],
+  "deed": "ir_send",
+  "deeds": {"ir_send": {"group": "modules", "xp": 2}}
+}
