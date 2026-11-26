@@ -14,7 +14,7 @@ The remotes are **Flipper `.ir` files** (the format is [documented by Flipper](h
 
 | folder | for |
 |---|---|
-| `/opt/gothi/ir/` | remotes that come in packages (the sample `Samsung_TV_basic.ir`) |
+| `/opt/gothi/ir/` | remotes that come in packages (the sample `Samsung_TV_basic.ir`: 34 buttons, arrows, Ok, Return, Home, Menu, channels, playback, digits) |
 | **`~/MyDocs/gothi/ir/`** | **yours**: copy files there from a computer with the phone as USB mass storage, or upload them with the file server module (it shares `MyDocs`) |
 | `~/.config/gothi/ir/` | yours, hidden from the file manager |
 
@@ -34,6 +34,6 @@ NEC (also the ext, 42 and 42ext variants), Samsung32, SIRC (12, 15 and 20 bits),
 
 The tests (`python3 -m unittest discover -s tests`, no phone needed) cover the parser, every encoder, the device access on a file in place of the device and the screens. `make -C apps/gothi-ir test` runs on the phone and loads the driver, reads the features (`0x302`: pulses, carrier and duty cycle), sets the carrier and the duty cycle, and unloads it; **it never sends anything**.
 
-**Not tested:** that a real device reacts to a signal (no remote has been sent yet). The sample is a Samsung TV (Samsung32, address 07, from the commonly published tables): try *Mute* or *Vol up* first, not *Power*.
+**Not tested:** that a real device reacts to a signal (no remote has been sent yet). The sample is a Samsung TV (Samsung32, address 07, from the commonly published tables). A Samsung Smart Monitor answers to the first buttons (Mute, volume, Source, Power, tried by the owner); the arrows and the rest come from the tables only. Try a harmless button first, not *Power*.
 
-Package: `gothi-ir`, depends on `gothi (>= 0.10.0)`, recommends `pierogi`.
+Package: `gothi-ir`, depends on `gothi (>= 0.10.0)`, recommends `pierogi`. With gothi 0.11 and **Settings > Tap the screen** a button is sent by one tap.

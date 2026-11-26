@@ -13,7 +13,7 @@ b, e = ir_lib.parse(open("/opt/gothi/ir/Samsung_TV_basic.ir").read())
 n = [len(ir_lib.encode(x).timings) for x in b]
 print("buttons", len(b), "errors", len(e), "lengths", sorted(set(n)))'
 }
-contains sample-encodes "buttons 5 errors 0 lengths [67]" encodes
+contains sample-encodes "buttons 34 errors 0 lengths [67]" encodes
 
 # the real driver, WITHOUT sending: load it (sudo, as the user), open the device, read the features, set the carrier and the duty cycle, unload it
 driver_probe() {
@@ -28,8 +28,15 @@ fcntl.ioctl(t.fd, ir_lirc.LIRC_SET_SEND_DUTY_CYCLE, struct.pack(\"I\", 33))
 t.close()
 print(\"closed\")"'
 }
-contains driver-features "features 0x00000302" driver_probe
-contains driver-unloaded "closed" driver_probe
-no_device_left() { [ ! -e /dev/lirc0 ] && echo unloaded; }
-contains driver-is-unloaded-again "unloaded" no_device_left
+# when /dev/lirc0 exists, somebody (a running gothi with this module) has the driver: do not touch it
+if [ -e /dev/lirc0 ]; then
+    skip driver-features "the IR driver is in use now (gothi is open on the module)"
+    skip driver-unloaded "the IR driver is in use now"
+    skip driver-is-unloaded-again "the IR driver is in use now"
+else
+    contains driver-features "features 0x00000302" driver_probe
+    contains driver-unloaded "closed" driver_probe
+    no_device_left() { [ ! -e /dev/lirc0 ] && echo unloaded; }
+    contains driver-is-unloaded-again "unloaded" no_device_left
+fi
 summary

@@ -52,6 +52,7 @@ def _thread(fn):
 class Buttons(Menu):
     """The buttons of one remote: OK (or Right) sends the selected one. The result is written on the title bar for a moment."""
     NOTE_SECONDS = 1.5
+    tap_activates = True                                       # touch (gothi with Tap the screen): one tap sends the button
 
     def __init__(self, title, buttons, tx, spawn=_thread, clock=time.time):
         super().__init__(title[:20], [(b.name.replace("_", " "), None) for b in buttons])

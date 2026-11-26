@@ -6,7 +6,7 @@ PROJ=/project
 . "$PROJ/scripts/debpack.sh"
 
 PKG=gothi-ir
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-0.1.2}"
 OUT="$PROJ/build/out/gothi-ir-$VERSION"
 STAGE="$PROJ/build/deb/stage-$PKG"
 [ -f "$OUT/module/ir/module.json" ] || { echo "Missing build output in $OUT, run build.sh first (make build)"; exit 1; }

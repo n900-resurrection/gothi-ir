@@ -51,8 +51,12 @@ class ParseTest(unittest.TestCase):
     def test_sample_file_parses(self):
         buttons, errors = L.parse(open(SAMPLE).read())
         self.assertEqual(errors, [])
-        self.assertEqual([b.name for b in buttons], ["Mute", "Vol_up", "Vol_down", "Power", "Source"])
-        self.assertEqual((buttons[3].protocol, buttons[3].address, buttons[3].command), ("Samsung32", 7, 2))
+        self.assertEqual([b.name for b in buttons[:5]], ["Mute", "Vol_up", "Vol_down", "Up", "Down"])
+        by = {b.name: b for b in buttons}
+        self.assertEqual(len(buttons), 34)
+        self.assertEqual((by["Power"].protocol, by["Power"].address, by["Power"].command), ("Samsung32", 7, 2))
+        self.assertEqual([by[n].command for n in ("Up", "Down", "Left", "Right", "Ok", "Return")], [0x60, 0x61, 0x65, 0x62, 0x68, 0x58])
+        self.assertEqual(len({b.name for b in buttons}), 34)                              # no name twice
 
     def test_raw_parsed_broken_and_roundtrip(self):
         text = """Filetype: IR signals file
@@ -258,6 +262,21 @@ class ModuleSceneTest(unittest.TestCase):
         g.key(keys.BACK)
         time.sleep(0.2)
         self.assertIn("closed", sent)                             # leaving the list unloads the driver
+
+    def test_one_tap_sends_with_touch_on(self):
+        btn, _ = L.parse(open(SAMPLE).read())
+        sent = []
+
+        class Tx:
+            def send(self, plan):
+                sent.append(plan)
+        b = M.Buttons("X", btn, Tx(), spawn=lambda f: f())
+        st = Settings(os.devnull)
+        st["touch_screen"] = True
+        g = Gothi(b, st)
+        for kind in ("down", "up"):
+            g.touch(kind, 40, 14 + 12)                           # the second row, one tap
+        self.assertEqual((len(sent), b.sel, b.note), (1, 1, "sent: Vol up"))
 
     def test_unsupported_protocol_is_shown_not_raised(self):
         text = "Filetype: IR signals file\n#\nname: K\ntype: parsed\nprotocol: Kaseikyo\naddress: 01 00 00 00\ncommand: 02 00 00 00\n"
