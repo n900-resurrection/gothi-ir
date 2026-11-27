@@ -2,7 +2,7 @@
 # Nothing to compile: check that the files are valid and the sample parses and encodes, copy them to build/out.   make -C apps/gothi-ir build
 # Output: /project/build/out/gothi-ir-$VERSION/{module/ir, ir}
 set -euo pipefail
-VERSION="${VERSION:-0.1.2}"
+VERSION="${VERSION:-0.2.0}"
 PROJ=/project
 HERE="$PROJ/apps/gothi-ir"
 OUT="$PROJ/build/out/gothi-ir-$VERSION"

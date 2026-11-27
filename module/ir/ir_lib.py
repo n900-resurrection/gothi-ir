@@ -120,8 +120,8 @@ def _pwm(value, nbits, timing):
     return t
 
 
-def _rc5(address, command):
-    bits = [1, 1, 0] + [(address >> i) & 1 for i in range(4, -1, -1)] + [(command >> i) & 1 for i in range(5, -1, -1)]
+def _rc5(address, command, toggle=0):
+    bits = [1, 1, toggle & 1] + [(address >> i) & 1 for i in range(4, -1, -1)] + [(command >> i) & 1 for i in range(5, -1, -1)]
     halves = []
     for b in bits:                                                # 1 = space then mark, 0 = mark then space (Manchester)
         halves += [0, 1] if b else [1, 0]
@@ -138,8 +138,29 @@ def _rc5(address, command):
     return [d for _, d in runs]
 
 
-def encode(b):
-    """The Plan for a Button; raises Unsupported."""
+NEC_FAMILY = ("NEC", "NECext", "NEC42", "NEC42ext")
+NEC_REPEAT = [9000, 2250, 560]                                          # what a held NEC key sends after the first frame: a short burst, no data
+HOLD_PERIOD = {"NEC": 0.108, "NECext": 0.108, "NEC42": 0.108, "NEC42ext": 0.108, "Samsung32": 0.108, "SIRC": 0.045, "SIRC15": 0.045, "SIRC20": 0.045,
+               "RC5": 0.114}
+
+
+def hold_period(b):
+    """Seconds from the start of one frame to the start of the next while a key is held."""
+    return HOLD_PERIOD.get(b.protocol, 0.108) if b.kind == "parsed" else 0.108
+
+
+def hold_plan(b, toggle=0):
+    """What to send each `hold_period` while a button is held, after the first frame (`encode`). NEC: the repeat burst. The others: the frame again
+    (SIRC: one frame, the Sony remote sends the same frame every 45 ms; RC5: with the same toggle bit as the first one, a new press flips it)."""
+    if b.kind == "parsed" and b.protocol in NEC_FAMILY:
+        return Plan(38000, 33, list(NEC_REPEAT))
+    plan = encode(b, toggle)
+    plan.repeats = 1
+    return plan
+
+
+def encode(b, toggle=0):
+    """The Plan for a Button; raises Unsupported. `toggle`: the toggle bit of RC5 (a new press of the same key flips it)."""
     if b.kind == "raw":
         data = list(b.data)
         if len(data) % 2 == 0:
@@ -169,5 +190,5 @@ def encode(b):
         v = (c & 0x7F) | ((a & ((1 << alen) - 1)) << 7)
         return Plan(40000, 33, _pwm(v, n, SIRC_TIMING), repeats=3, period=45000)       # a Sony remote sends the frame three times
     if p == "RC5":
-        return Plan(36000, 33, _rc5(a & 0x1F, c & 0x3F))
+        return Plan(36000, 33, _rc5(a & 0x1F, c & 0x3F, toggle))
     raise Unsupported(f"{p}: not supported yet")

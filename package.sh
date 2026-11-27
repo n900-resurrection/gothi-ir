@@ -6,7 +6,7 @@ PROJ=/project
 . "$PROJ/scripts/debpack.sh"
 
 PKG=gothi-ir
-VERSION="${VERSION:-0.1.2}"
+VERSION="${VERSION:-0.2.0}"
 OUT="$PROJ/build/out/gothi-ir-$VERSION"
 STAGE="$PROJ/build/deb/stage-$PKG"
 [ -f "$OUT/module/ir/module.json" ] || { echo "Missing build output in $OUT, run build.sh first (make build)"; exit 1; }
@@ -17,7 +17,7 @@ cp -r "$OUT/module/ir" "$STAGE/opt/gothi/modules/ir"
 cp "$OUT"/ir/*.ir "$STAGE/opt/gothi/ir/"
 
 SECTION=user/utilities
-DEPENDS="gothi (>= 0.10.0), python3.11"
+DEPENDS="gothi (>= 0.13.0), python3.11"
 RECOMMENDS="pierogi"           # its scripts load the IR driver; without it the entry is simply not shown
 DISPLAY_NAME="gothi: infrared"
 SHORT_DESC="Module for gothi: infrared remotes (Flipper .ir files)"

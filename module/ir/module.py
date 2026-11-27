@@ -17,6 +17,8 @@ from gothi.ui import Menu
 
 import ir_lib
 import ir_lirc
+import slots
+from remote import Buttons, Remote  # noqa: F401  (Buttons: the page More, and the tests)
 
 MAX_DEPTH = 3
 
@@ -49,54 +51,6 @@ def _thread(fn):
     threading.Thread(target=fn, daemon=True).start()
 
 
-class Buttons(Menu):
-    """The buttons of one remote: OK (or Right) sends the selected one. The result is written on the title bar for a moment."""
-    NOTE_SECONDS = 1.5
-    tap_activates = True                                       # touch (gothi with Tap the screen): one tap sends the button
-
-    def __init__(self, title, buttons, tx, spawn=_thread, clock=time.time):
-        super().__init__(title[:20], [(b.name.replace("_", " "), None) for b in buttons])
-        self.buttons, self.tx, self.spawn, self.clock = buttons, tx, spawn, clock
-        self.busy = False
-        self.note, self.note_until = "", 0.0
-        self.sent = False
-        self.rewarded = False
-
-    def key(self, k, gothi):
-        if k in (keys.OK, keys.RIGHT):
-            self.fire()
-        else:
-            super().key(k, gothi)
-
-    def fire(self):
-        if self.busy or not self.buttons:
-            return
-        b = self.buttons[self.sel]
-        self.busy, self.note, self.note_until = True, "sending", self.clock() + 30
-        self.spawn(lambda: self._send(b))
-
-    def _send(self, b):
-        try:
-            self.tx.send(ir_lib.encode(b))
-            note, self.sent = ("sent: " + b.name.replace("_", " "))[:22], True
-        except ir_lib.Unsupported as e:
-            note = str(e)[:22]
-        except ir_lirc.IrError as e:
-            note = str(e)[:22]
-        self.note, self.note_until, self.busy = note, self.clock() + self.NOTE_SECONDS, False
-
-    def tick(self, now, gothi):
-        if self.sent and not self.rewarded:
-            self.rewarded = True
-            gothi.deed("ir_send")
-
-    def draw(self, c, gothi):
-        super().draw(c, gothi)
-        if self.note and self.clock() < self.note_until:          # the result takes the place of the title for a moment
-            c.box(0, 0, c.w, 9, 0)
-            c.text(2, 2, self.note)
-
-
 class Remotes(Menu):
     """The list of remotes; the driver is unloaded again when the list is left."""
 
@@ -112,7 +66,7 @@ class Remotes(Menu):
             return Message(name[:20], ["cannot read the file", str(e.strerror)[:24]])
         if not buttons:
             return Message(name[:20], ["no buttons found"] + [e[:24] for e in errors[:3]])
-        return Buttons(name, buttons, self.tx)
+        return Remote(name, buttons, self.tx, forced=slots.load_forced(self.paths[name]))
 
     def on_exit(self, gothi):
         _thread(self.tx.close)

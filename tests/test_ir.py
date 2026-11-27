@@ -247,13 +247,12 @@ class ModuleSceneTest(unittest.TestCase):
         g.stack[1].sel = 1
         g.key(keys.OK)                                            # TV.ir
         b = g.top
-        self.assertIsInstance(b, M.Buttons)
+        self.assertIsInstance(b, M.Remote)                        # the page that looks like a remote, not a list
         b.spawn = lambda f: f()
-        g.key(keys.OK)                                            # Mute
-        self.assertEqual((b.note, len(sent)), ("sent: Mute", 1))
+        g.key(keys.OK)                                            # the OK tile
+        self.assertEqual(len(sent), 1)
         g.draw(Canvas())
-        g.key(keys.DOWN)
-        g.key(keys.OK)                                            # the driver fails
+        g.key(keys.UP)                                            # the driver fails
         self.assertEqual(b.note, "no /dev/lirc0")
         g.draw(Canvas())
         g.tick(1_800_000_000)
